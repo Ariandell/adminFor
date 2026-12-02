@@ -130,12 +130,10 @@ export class LearningRuleTool {
     let position = 0;
     for (const { start, end, tone } of this.accents) {
       body.append(this.text.slice(position, start));
-      const mark = document.createElement('mark');
-      mark.style.color = RULE_ACCENTS[tone].ink;
-      mark.style.backgroundColor = RULE_ACCENTS[tone].paper;
-      mark.style.fontWeight = '600';
-      mark.textContent = this.text.slice(start, end);
-      body.append(mark);
+      const accent = document.createElement('span');
+      accent.style.color = RULE_ACCENTS[tone].ink;
+      accent.textContent = this.text.slice(start, end);
+      body.append(accent);
       position = end;
     }
     body.append(this.text.slice(position));
