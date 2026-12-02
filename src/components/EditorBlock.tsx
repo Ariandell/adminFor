@@ -17,6 +17,7 @@ import { VoiceTaskTool } from './editor/VoiceTaskTool';
 import { voiceBlocksForSave, voiceEditorBlocks } from '../lib/voiceTask';
 import { CustomYoutubeTool } from './editor/CustomYoutubeTool';
 import { CustomDelimiterTool } from './editor/CustomDelimiterTool';
+import { LearningRuleTool } from './editor/LearningRuleTool';
 import { normalizeEditorLink } from '../lib/editorLink';
 import { createEditorHistory, editorContentChanged, editorHistoryShortcut, preserveEditorScroll, type HistoryAction } from '../lib/editorHistory';
 import { MarkerTool, StrikeTool, UnderlineTool, toggleInlineTag } from './editor/inlineFormats';
@@ -137,6 +138,7 @@ const EditorBlockInner = forwardRef<EditorBlockHandle, EditorProps>(function Edi
           aiBlock: CustomAITool,
           voice: VoiceTaskTool,
           delimiter: CustomDelimiterTool,
+          learningRule: LearningRuleTool,
         },
         data: initialData ? { ...initialData, blocks: voiceEditorBlocks(initialData.blocks) } : undefined,
         async onReady() {
@@ -299,6 +301,7 @@ const EditorBlockInner = forwardRef<EditorBlockHandle, EditorProps>(function Edi
             <button type="button" className={menuItem} onClick={() => insertBlock('quote', { text: '', caption: '', alignment: 'left' })}><QuoteIcon size={17} /> Цитата</button>
             <div className="my-1 border-t border-white/10" />
             <button type="button" className={menuItem} onClick={() => insertBlock('voice')}><Mic size={17} /> Усне завдання</button>
+            <button type="button" className={menuItem} onClick={() => insertBlock('learningRule')}><QuoteIcon size={17} /> Правило</button>
           </div>}
         </div>
 

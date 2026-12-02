@@ -209,6 +209,11 @@ function OrdinaryLessonEditor() {
         showToast(pronunciationError, 'error');
         return;
       }
+      if (latestBlocks.some(block => block.type === 'learningRule' &&
+        (!String(block.data?.title ?? '').trim() || !String(block.data?.text ?? '').trim() || String(block.data?.title ?? '').length > 120 || String(block.data?.text ?? '').length > 6000))) {
+        showToast('Додайте назву й текст кожного правила.', 'error');
+        return;
+      }
       const blocksForSave = latestBlocks.map(block => block.type === 'pronunciation'
         ? { ...block, data: pronunciationTaskForSave(block.data) }
         : block);
