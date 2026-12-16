@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { Link } from 'react-router-dom';
-import { Pencil, Trash2, ImageIcon, BookOpen } from 'lucide-react';
+import { Eye, EyeOff, Pencil, Trash2, ImageIcon, BookOpen } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -36,6 +36,30 @@ export default function CoursesPage() {
     const { data, error } = await supabase.from('courses').select('*').order('created_at', { ascending: true });
     if (error) console.error(error);
     else setCourses(data || []);
+  }
+
+  const [switching, setSwitching] = useState<string | null>(null);
+
+  async function toggleVisibility(course: {id: string; is_hidden: boolean}) {
+    if (switching) return;
+    setSwitching(course.id);
+    try {
+      const {data, error} = await supabase.from('courses')
+        .update({is_hidden: !course.is_hidden})
+        .eq('id', course.id).eq('is_hidden', course.is_hidden)
+        .select('id,is_hidden').single();
+      if (error || !data) {
+        showToast('Не вдалося змінити видимість. Перевір стан курсу й повтори.', 'error');
+        await fetchCourses();
+        return;
+      }
+      setCourses(list => list.map(item => item.id === data.id ? {...item, ...data} : item));
+      showToast(data.is_hidden ? 'Курс приховано від учнів і тестувальників' : 'Доступ за правилами курсу відновлено', 'success');
+    } catch {
+      showToast('Не вдалося зберегти видимість. Перевір з’єднання.', 'error');
+    } finally {
+      setSwitching(null);
+    }
   }
 
   async function uploadImage(file: File, path: string) {
@@ -252,7 +276,19 @@ export default function CoursesPage() {
                   <div className="flex gap-2 mt-2"><span className="text-xs rounded-full bg-lavender-100 text-lavender-700 px-2 py-0.5">{course.course_type === 'additional' ? 'Додатковий' : 'Основний'}</span><span className="text-xs rounded-full bg-mint-100 text-mint-700 px-2 py-0.5">{course.access_tier || 'free'}</span></div>
                 </div>
               </Link>
-              <div className="flex gap-2 justify-end border-t border-lavender-100 pt-2 -mx-1">
+              <div className="flex gap-2 items-center justify-end border-t border-lavender-100 pt-2 -mx-1">
+                <button type="button" role="switch" aria-checked={!course.is_hidden}
+                  aria-label={`Видимість курсу ${course.title} для учнів`}
+                  title="Приховування діє і для тестувальників. Статус публікації та прогрес зберігаються."
+                  disabled={switching !== null}
+                  onClick={() => toggleVisibility(course)}
+                  className="mr-auto inline-flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-lavender-700 hover:bg-lavender-100 disabled:opacity-60">
+                  {course.is_hidden ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {switching === course.id ? 'Зберігаю…' : course.is_hidden ? 'Лише в адмінці' : course.is_published ? 'Опубліковано' : 'Чернетка'}
+                  <span className={`relative h-5 w-9 shrink-0 rounded-full ${course.is_hidden ? 'bg-gray-300' : 'bg-lavender-500'}`}>
+                    <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${course.is_hidden ? '' : 'translate-x-4'}`} />
+                  </span>
+                </button>
                 <IconButton onClick={() => startEditCourse(course)} title="Редагувати курс">
                   <Pencil size={18} />
                 </IconButton>
