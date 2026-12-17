@@ -1,3 +1,4 @@
+import CoursePublication from '../components/CoursePublication';
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { Link } from 'react-router-dom';
@@ -20,7 +21,6 @@ export default function CoursesPage() {
   const [accessTier, setAccessTier] = useState('free');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
-  const [published, setPublished] = useState(false);
 
   const [uncoloredFile, setUncoloredFile] = useState<File | null>(null);
   const [coloredFile, setColoredFile] = useState<File | null>(null);
@@ -47,14 +47,14 @@ export default function CoursesPage() {
       const {data, error} = await supabase.from('courses')
         .update({is_hidden: !course.is_hidden})
         .eq('id', course.id).eq('is_hidden', course.is_hidden)
-        .select('id,is_hidden').single();
+        .select('id,is_hidden,is_published').single();
       if (error || !data) {
         showToast('Не вдалося змінити видимість. Перевір стан курсу й повтори.', 'error');
         await fetchCourses();
         return;
       }
       setCourses(list => list.map(item => item.id === data.id ? {...item, ...data} : item));
-      showToast(data.is_hidden ? 'Курс приховано від учнів і тестувальників' : 'Доступ за правилами курсу відновлено', 'success');
+      showToast(data.is_hidden ? 'Курс приховано від учнів і тестувальників' : data.is_published ? 'Курс знову видно учням' : 'Чернетку бачать лише тестувальники з доступом', 'success');
     } catch {
       showToast('Не вдалося зберегти видимість. Перевір з’єднання.', 'error');
     } finally {
@@ -79,7 +79,6 @@ export default function CoursesPage() {
     setAccessTier('free');
     setDescription('');
     setPrice('');
-    setPublished(false);
     setUncoloredFile(null);
     setColoredFile(null);
   }
@@ -93,7 +92,6 @@ export default function CoursesPage() {
     setAccessTier(course.access_tier || 'free');
     setDescription(course.description || '');
     setPrice(course.price == null ? '' : String(course.price));
-    setPublished(!!course.is_published);
     setUncoloredFile(null);
     setColoredFile(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -122,7 +120,6 @@ export default function CoursesPage() {
         access_tier: accessTier,
         description: description || null,
         price: accessTier === 'purchase' && price ? Number(price) : null,
-        is_published: published,
         image_uncolored_url: uncoloredUrl,
         image_colored_url: coloredUrl
       };
@@ -132,7 +129,7 @@ export default function CoursesPage() {
         if (error) throw error;
         showToast('Курс оновлено!', 'success');
       } else {
-        const { error } = await supabase.from('courses').insert([courseData]);
+        const { error } = await supabase.from('courses').insert([{ ...courseData, is_published: false }]);
         if (error) throw error;
         showToast('Курс успішно створено!', 'success');
       }
@@ -223,7 +220,7 @@ export default function CoursesPage() {
             </div>
           </div>
           {accessTier === 'purchase' && <div><label className="block text-sm font-medium text-ink-600 mb-1">Ціна</label><input type="number" min="0" step="0.01" value={price} onChange={e => setPrice(e.target.value)} className="field" /></div>}
-          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} className="accent-lavender-500" />Опубліковано</label>
+          <p className="text-sm text-ink-400">{editingCourse ? 'Змінити перелік відкритих уроків можна в розділі «Публікація» на картці курсу.' : 'Новий курс з’явиться в чернетках. Додай уроки й вибери готові у вікні «Публікація».'}</p>
 
           <div className="pt-4 border-t border-lavender-100 space-y-4">
             <FileDropzone
@@ -276,7 +273,7 @@ export default function CoursesPage() {
                   <div className="flex gap-2 mt-2"><span className="text-xs rounded-full bg-lavender-100 text-lavender-700 px-2 py-0.5">{course.course_type === 'additional' ? 'Додатковий' : 'Основний'}</span><span className="text-xs rounded-full bg-mint-100 text-mint-700 px-2 py-0.5">{course.access_tier || 'free'}</span></div>
                 </div>
               </Link>
-              <div className="flex gap-2 items-center justify-end border-t border-lavender-100 pt-2 -mx-1">
+              <div className="flex flex-wrap gap-2 items-center justify-end border-t border-lavender-100 pt-2 -mx-1">
                 <button type="button" role="switch" aria-checked={!course.is_hidden}
                   aria-label={`Видимість курсу ${course.title} для учнів`}
                   title="Приховування діє і для тестувальників. Статус публікації та прогрес зберігаються."
@@ -289,6 +286,7 @@ export default function CoursesPage() {
                     <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${course.is_hidden ? '' : 'translate-x-4'}`} />
                   </span>
                 </button>
+                <CoursePublication courseId={course.id} onSaved={fetchCourses} />
                 <IconButton onClick={() => startEditCourse(course)} title="Редагувати курс">
                   <Pencil size={18} />
                 </IconButton>

@@ -1,7 +1,8 @@
+import CoursePublication from '../components/CoursePublication';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import { ArrowLeft, Plus, Pencil, Trash2, Video, Music, ImageIcon, GraduationCap, BookText } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, ImageIcon, GraduationCap, BookText } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import Card from '../components/ui/Card';
 import { buttonClass } from '../components/ui/Button';
@@ -36,7 +37,7 @@ function OrdinaryCourseDetails() {
     }
     setCourse(courseData);
 
-    const { data: lessonsData, error: lessonsError } = await supabase.from('lessons').select('*').eq('course_id', courseId).order('created_at', { ascending: true });
+    const { data: lessonsData, error: lessonsError } = await supabase.from('lessons').select('id,title,course_id,is_published,is_unlocked,order_index').eq('course_id', courseId).order('order_index').order('id');
     if (lessonsError) {
       console.error(lessonsError);
     } else {
@@ -46,6 +47,10 @@ function OrdinaryCourseDetails() {
 
   async function deleteLesson(lesson: any) {
     if (lesson.course_id !== courseId) return;
+    if (course.is_published && lesson.is_published && !lessons.some(l => l.id !== lesson.id && l.is_published && l.is_unlocked)) {
+      showToast('Це останній опублікований урок. Спочатку переведи курс у чернетки або опублікуй інший урок.', 'error');
+      return;
+    }
     if (!confirm(`Видалити урок «${lesson.title}» разом з його тестами та картками? Цю дію не можна скасувати.`)) return;
     try {
       const { data: ownedLesson, error: ownershipError } = await supabase.from('lessons').select('id').eq('id', lesson.id).eq('course_id', courseId).maybeSingle();
@@ -100,6 +105,7 @@ function OrdinaryCourseDetails() {
       <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h2 className="text-2xl font-bold">Уроки ({lessons.length})</h2>
         <div className="flex flex-wrap gap-2">
+        <CoursePublication courseId={course.id} onSaved={fetchCourseData} />
         <Link to={`/course-vocabulary?course=${courseId}`} className={buttonClass('secondary', 'sm')}>
           <BookText size={18} /> Словник курсу
         </Link>
@@ -114,10 +120,9 @@ function OrdinaryCourseDetails() {
           <Card key={lesson.id} className="p-5 hover:border-lavender-300 hover:shadow-cozy-lg transition flex justify-between items-center gap-4">
             <Link to={`/courses/${courseId}/lessons/${lesson.id}`} className="flex-1 min-w-0">
               <h3 className="font-bold text-lg text-lavender-600">Урок {index + 1}: {lesson.title}</h3>
-              <div className="flex gap-3 mt-2 text-ink-400">
-                {lesson.video_url && <Video size={16} aria-label="Має відео" />}
-                {lesson.audio_url && <Music size={16} aria-label="Має аудіо" />}
-              </div>
+              <span className="text-xs font-semibold text-ink-400">
+                {!course.is_published || !lesson.is_published || !lesson.is_unlocked ? 'Чернетка' : course.is_hidden ? 'Курс приховано' : 'Опубліковано'}
+              </span>
             </Link>
             <div className="flex gap-2 shrink-0">
               <Link to={`/courses/${courseId}/lessons/${lesson.id}`} title="Редагувати урок" className={iconButtonClass()}>
