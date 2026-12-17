@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, BookText, Tags, Sparkles, LayoutDashboard, CreditCard, ClipboardCheck, Trophy, Palette, Gift, BadgePercent, Megaphone, WalletCards } from 'lucide-react';
+import { BookOpen, BookText, Tags, Sparkles, LayoutDashboard, CreditCard, ClipboardCheck, Trophy, Palette, Gift, BadgePercent, Megaphone, Mail, WalletCards } from 'lucide-react';
 
 const navGroups = [
   { label: 'Робота', items: [
@@ -11,6 +11,7 @@ const navGroups = [
     { name: 'Домашні завдання', path: '/homework', icon: ClipboardCheck },
   ]},
   { label: 'Мотивація', items: [
+    { name: 'Пошта', path: '/inbox', icon: Mail },
     { name: 'Дейліки', path: '/daily-quests', icon: ClipboardCheck },
     { name: 'Подарунки тижня', path: '/weekly-gifts', icon: Gift },
     { name: 'Досягнення', path: '/achievements', icon: Trophy },

@@ -77,6 +77,7 @@ type Question = SingleChoiceQ | MultipleChoiceQ | TextInputQ | OrderingQ | Match
 
 export interface QuizData {
   title: string;
+  practicePack?: 'auto' | 'include' | 'exclude';
   questions: Question[];
 }
 
@@ -305,6 +306,15 @@ export function QuizBuilderForm({ initialData, onChange, onDelete }: QuizBuilder
           <label style={S.label}>Назва тесту</label>
           <input style={S.input} value={quiz.title} placeholder="Наприклад: Тест на знання Present Simple"
             onChange={e => propagate({ ...quiz, title: e.target.value })} />
+          <label style={{ ...S.label, display: 'block', marginTop: 12 }}>
+            Добірка дня
+            <select style={{ ...S.input, marginTop: 6 }} value={quiz.practicePack ?? 'auto'}
+              onChange={e => propagate({ ...quiz, practicePack: e.target.value as QuizData['practicePack'] })}>
+              <option value="auto">Автоматично · пропускати тести після аудіо</option>
+              <option value="exclude">Лише в уроці · потрібен контекст</option>
+              <option value="include">Дозволити · тест самостійний</option>
+            </select>
+          </label>
         </div>
       </div>
 

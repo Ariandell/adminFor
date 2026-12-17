@@ -10,6 +10,7 @@ const CourseDetailsPage = lazy(() => import('./pages/CourseDetailsPage'));
 const LessonEditorPage = lazy(() => import('./pages/LessonEditorPage'));
 const TagsPage = lazy(() => import('./pages/TagsPage'));
 const WeeklyGiftsPage = lazy(() => import('./pages/WeeklyGiftsPage'));
+const InboxPage = lazy(() => import('./pages/InboxPage'));
 const DailyQuestsPage = lazy(() => import('./pages/DailyQuestsPage'));
 const CardsPage = lazy(() => import('./pages/CardsPage'));
 const CourseVocabularyPage = lazy(() => import('./pages/CourseVocabularyPage'));
@@ -33,6 +34,7 @@ const router = createBrowserRouter([{
     { path: 'courses/:courseId/lessons/:lessonId', element: <LessonEditorPage /> },
     { path: 'tags', element: <TagsPage /> },
     { path: 'weekly-gifts', element: <WeeklyGiftsPage /> },
+    { path: 'inbox', element: <InboxPage /> },
     { path: 'daily-quests', element: <DailyQuestsPage /> },
     { path: 'cards', element: <CardsPage /> },
     { path: 'course-vocabulary', element: <CourseVocabularyPage /> },
