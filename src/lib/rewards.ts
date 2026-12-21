@@ -7,7 +7,13 @@ export const kinds = {
   discount: 'Знижка на наступний місяць',
 };
 export type Kind = keyof typeof kinds;
+export const shopFrames = {
+  'frame:solstice': 'Сонцестояння · рамка',
+  'frame:aster': 'Зорепад · рамка',
+  'frame:sakura': 'Цвіт сакури · рамка',
+};
 export const artwork = {
+  ...shopFrames,
   'frame:tide': 'Приплив · рамка аватара',
   'card:lagoon': 'Тиха затока · фон візитки',
   'profile:lagoon': 'Тиха затока · фон профілю',
@@ -24,6 +30,7 @@ export type Reward = {
   amount: number | null;
   badge_id: string | null;
   asset_key: keyof typeof artwork | null;
+  shop_price?: number | null;
 };
 export function usable(item: Reward, badges: Badge[]) {
   return (
@@ -52,6 +59,11 @@ export function details(item: Reward, badges: Badge[]) {
 export function payload(item: Reward) {
   const { kind, amount, badge_id, asset_key } = item;
   const title = item.title.trim();
+  const price =
+    kind === 'cosmetic' && asset_key && Object.hasOwn(shopFrames, asset_key)
+      ? (item.shop_price ?? null)
+      : null;
+  if (price != null && (!Number.isInteger(price) || price < 0 || price > 1000000)) return null;
   if (!title || title.length > 80) return null;
   if ((kind === 'badge' && !badge_id) || (kind === 'cosmetic' && !asset_key)) return null;
   if (
@@ -62,6 +74,7 @@ export function payload(item: Reward) {
     return null;
   return {
     title,
+    shop_price: price,
     kind,
     amount: kind in limits ? amount : null,
     badge_id: kind === 'badge' ? badge_id : null,

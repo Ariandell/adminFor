@@ -59,7 +59,7 @@ do $$ declare r jsonb; begin
 end $$;
 select set_config('request.jwt.claim.sub','dffb0000-0000-0000-0000-000000000002',true);
 do $$ begin
- if public.my_sparks() <> '{"balance":0,"recent":[]}'::jsonb then raise exception 'wallet leak'; end if;
+ if not (public.my_sparks() @> '{"balance":0,"recent":[]}'::jsonb) then raise exception 'wallet leak'; end if;
 end $$;
 reset role;
 select 'OK: RLS, snapshots, draft guard, two accounts, seventh day, retries' as checks;

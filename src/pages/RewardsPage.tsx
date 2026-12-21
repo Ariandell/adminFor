@@ -24,6 +24,7 @@ import { CosmeticsPage } from './ResourcePages';
 import {
   artwork,
   details,
+  shopFrames,
   kinds,
   limits,
   payload,
@@ -128,7 +129,7 @@ function Library() {
       if (failed) {
         setError(
           failed.code === '23505'
-            ? 'Нагорода з такою назвою вже існує.'
+            ? 'Перевірте, чи назва унікальна і чи предмет уже не продається.'
             : failed.code === 'PGRST116'
               ? 'Нагороду вже змінили. Оновіть список і відкрийте її знову.'
               : 'Зберегти не вдалося. Перевірте доступність значка й з’єднання.',
@@ -216,6 +217,7 @@ function Library() {
                     setDraft({
                       ...draft,
                       kind: e.target.value as Kind,
+                      shop_price: null,
                       amount: null,
                       badge_id: null,
                       asset_key: null,
@@ -256,7 +258,11 @@ function Library() {
                     required
                     value={draft.asset_key ?? ''}
                     onChange={(e) =>
-                      setDraft({ ...draft, asset_key: e.target.value as keyof typeof artwork })
+                      setDraft({
+                        ...draft,
+                        asset_key: e.target.value as keyof typeof artwork,
+                        shop_price: null,
+                      })
                     }
                   >
                     <option value="">Оберіть оформлення</option>
@@ -289,11 +295,43 @@ function Library() {
                   />
                 </label>
               )}
-              <p className="sm:col-span-2 text-sm text-ink-600">
-                {['cosmetic', 'premium', 'discount'].includes(draft.kind)
-                  ? 'Лише чернетка. Автоматична видача цього типу ще не підключена.'
-                  : 'Зміни шаблону не впливають на вже заплановані подарунки.'}
-              </p>
+              {draft.kind === 'cosmetic' && draft.asset_key && Object.hasOwn(shopFrames, draft.asset_key) ? (
+                <div className="sm:col-span-2 rounded-xl bg-lavender-50 p-4 text-sm">
+                  <label className="font-bold flex gap-3 items-center">
+                    <input
+                      type="checkbox"
+                      checked={draft.shop_price != null}
+                      onChange={(e) => setDraft({ ...draft, shop_price: e.target.checked ? 0 : null })}
+                    />
+                    Показувати в магазині
+                  </label>
+                  {draft.shop_price != null && (
+                    <label className="block mt-3">
+                      Ціна в Іскрах
+                      <input
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        required
+                        step={1}
+                        className={field}
+                        value={Number.isNaN(draft.shop_price) ? '' : draft.shop_price}
+                        onChange={(e) => setDraft({ ...draft, shop_price: e.target.valueAsNumber })}
+                      />
+                    </label>
+                  )}
+                  <p className="mt-2 text-ink-600">
+                    0 означає безкоштовно. Після приховування рамка залишиться в інвентарі власників. У
+                    застосунку відображається назва предмета.
+                  </p>
+                </div>
+              ) : (
+                <p className="sm:col-span-2 text-sm text-ink-600">
+                  {['cosmetic', 'premium', 'discount'].includes(draft.kind)
+                    ? 'Лише чернетка. Автоматична видача цього типу ще не підключена.'
+                    : 'Зміни шаблону не впливають на вже заплановані подарунки.'}
+                </p>
+              )}
               {alert}
               <div className="sm:col-span-2 flex gap-2">
                 <Button type="submit">Зберегти</Button>
@@ -371,7 +409,14 @@ function Library() {
                       </Link>
                     ) : (
                       <span className="text-xs text-ink-600">
-                        {item.archived ? 'В архіві' : item.kind === 'badge' ? 'Значок вимкнено' : 'Чернетка'}
+                        {item.archived
+                          ? 'В архіві'
+                          : item.shop_price != null
+                            ? 'У магазині · ' +
+                              (item.shop_price === 0 ? 'Безкоштовно' : item.shop_price + ' ✦')
+                            : item.kind === 'badge'
+                              ? 'Значок вимкнено'
+                              : 'Чернетка'}
                       </span>
                     )}
                     {!item.archived && (
