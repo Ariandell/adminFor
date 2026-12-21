@@ -4,6 +4,8 @@
     { "source": "/courses", "destination": "/index.html" },
     { "source": "/courses/:path*", "destination": "/index.html" },
     { "source": "/inbox", "destination": "/index.html" },
+    { "source": "/rewards", "destination": "/index.html" },
+    { "source": "/cosmetics", "destination": "/index.html" },
     { "source": "/weekly-gifts", "destination": "/index.html" },
     {
       "source": "/daily-quests",
