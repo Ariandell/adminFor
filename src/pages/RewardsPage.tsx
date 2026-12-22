@@ -19,7 +19,8 @@ import { useToast } from '../components/Toast';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
-import WeeklyGiftsPage from './WeeklyGiftsPage';
+import { canSend } from '../lib/giftSchedule';
+import GiftSchedulePage from './GiftSchedulePage';
 import { CosmeticsPage } from './ResourcePages';
 import {
   artwork,
@@ -28,7 +29,6 @@ import {
   kinds,
   limits,
   payload,
-  usable,
   type Badge,
   type Kind,
   type Reward,
@@ -73,7 +73,7 @@ export default function RewardsPage() {
         ))}
       </nav>
       {pathname === '/weekly-gifts' ? (
-        <WeeklyGiftsPage />
+        <GiftSchedulePage />
       ) : pathname === '/cosmetics' ? (
         <CosmeticsPage />
       ) : (
@@ -164,7 +164,7 @@ function Library() {
     <>
       <PageHeader
         title="Бібліотека нагород"
-        description="Збережіть нагороду один раз і вибирайте її для різних тижнів."
+        description="Збережіть нагороду для разових подарунків або серії входів."
         actions={
           <Button
             disabled={!ready || busy || !!draft}
@@ -321,8 +321,8 @@ function Library() {
                     </label>
                   )}
                   <p className="mt-2 text-ink-600">
-                    0 означає безкоштовно. Після приховування рамка залишиться в інвентарі власників. У
-                    застосунку відображається назва предмета.
+                    Ціна за фон профілю, банер і рамку разом. 0 означає безкоштовно. Якщо приховати набір, він
+                    залишиться в інвентарі власників.
                   </p>
                 </div>
               ) : (
@@ -385,7 +385,7 @@ function Library() {
             {!visible.length && <p className="py-10 text-center text-ink-600">Тут поки немає нагород.</p>}
             {visible.map((item) => {
               const Icon = icons[item.kind] ?? Gift;
-              const live = usable(item, badges);
+              const live = canSend(item, badges);
               return (
                 <div key={item.id} className="flex flex-wrap items-center gap-3 py-4">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lavender-50 text-lavender-600">
@@ -396,6 +396,11 @@ function Library() {
                     <p className="text-sm text-ink-600">
                       {kinds[item.kind]}
                       {details(item, badges) !== item.title && ' · ' + details(item, badges)}
+                      {live &&
+                        item.shop_price != null &&
+                        (item.shop_price === 0
+                          ? ' · У магазині безкоштовно'
+                          : ' · У магазині за ' + item.shop_price + ' ✦')}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1">

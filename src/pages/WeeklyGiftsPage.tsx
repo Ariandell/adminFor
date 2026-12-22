@@ -81,7 +81,7 @@ export default function WeeklyGiftsPage() {
       const item = options.find((r) => r.id === requested);
       if (item) setDraft({ week: next, xp: '14', badge: '', editing: false, reward: item.id });
       else showToast('Шаблон уже недоступний');
-      setParams({}, { replace: true });
+      setParams({cycle:'1'}, { replace: true });
     }
     setState('ready');
   }
@@ -120,7 +120,7 @@ export default function WeeklyGiftsPage() {
       return;
     }
     if (draft.reward && !chosen) {
-      setError('Виберіть актуальний шаблон або разовий подарунок.');
+      setError('Виберіть актуальний шаблон або власну нагороду.');
       return;
     }
     const payload = giftPayload(draft.week, Number(draft.xp), draft.badge, chosen);
@@ -154,7 +154,7 @@ export default function WeeklyGiftsPage() {
   return (
     <>
       <PageHeader
-        title="Подарунки тижня"
+        title="За серію входів"
         description="Плануйте винагороди за сьомий день серії входів."
         actions={
           <Button onClick={() => edit()} disabled={busy || !!draft || state !== 'ready'}>
@@ -187,7 +187,7 @@ export default function WeeklyGiftsPage() {
                 disabled={busy}
                 onChange={(e) => setDraft({ ...draft, reward: e.target.value, badge: '' })}
               >
-                <option value="">Разовий подарунок</option>
+                <option value="">Власна нагорода</option>
                 {draft.reward === 'unavailable' && (
                   <option disabled value="unavailable">
                     Шаблон змінено · оберіть новий

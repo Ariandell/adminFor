@@ -8,9 +8,9 @@ export const kinds = {
 };
 export type Kind = keyof typeof kinds;
 export const shopFrames = {
-  'frame:solstice': 'Сонцестояння · рамка',
-  'frame:aster': 'Зорепад · рамка',
-  'frame:sakura': 'Цвіт сакури · рамка',
+  'frame:solstice': 'Сонцестояння · набір',
+  'frame:aster': 'Зорепад · набір',
+  'frame:sakura': 'Цвіт сакури · набір',
 };
 export const artwork = {
   ...shopFrames,

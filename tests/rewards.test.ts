@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { canSend, kyivTime, tomorrowInKyiv, makeDraft, planArgs } from '../src/lib/giftSchedule.ts';
 import assert from 'node:assert/strict';
 import { payload, giftPayload, usable, type Reward } from '../src/lib/rewards.ts';
 
@@ -54,4 +55,47 @@ test('calendar sends version and never trusts a client supplied spark amount', (
   });
   assert.equal(giftPayload('day', 14, 'b').badge_id, 'b');
   assert.equal(giftPayload('day', 14, '', { ...item, kind: 'xp' }).xp, 25);
+});
+
+test('scheduled gifts use Kyiv calendar days across winter, summer and midnight', () => {
+  assert.deepEqual(kyivTime(new Date('2026-12-23T22:45Z')), { day: '2026-12-24', time: '00:45' });
+  assert.deepEqual(kyivTime(new Date('2026-06-23T21:45Z')), { day: '2026-06-24', time: '00:45' });
+  assert.equal(tomorrowInKyiv(new Date('2026-12-31T21:45Z')), '2027-01-01');
+  const draft = { ...makeDraft(), day: '2026-12-23', time: '21:35' };
+  assert.equal(planArgs(draft, []).p_kyiv, '2026-12-23T21:35:00');
+  assert.equal(planArgs(draft, []).p_amount, 10);
+  assert.equal(planArgs(draft, []).p_id, draft.id);
+});
+test('only complete sets are giftable, with server-side reward amounts', () => {
+  const set = { ...item, kind: 'cosmetic' as const, asset_key: 'frame:aster' as const, amount: null };
+  assert.equal(canSend(set, []), true);
+  assert.equal(canSend({ ...set, archived: true }, []), false);
+  assert.equal(canSend({ ...set, asset_key: 'frame:tide' }, []), false);
+  const args = planArgs(makeDraft(undefined, item), [item]);
+  assert.equal(args.p_reward, item.id);
+  assert.equal(args.p_reward_revision, item.revision);
+  assert.equal(args.p_amount, null);
+});
+test('rescheduling preserves the original reward snapshot even after archiving', () => {
+  const draft = makeDraft({
+    id: 'event',
+    revision: 7,
+    kind: 'sparks',
+    reward_id: item.id,
+    reward_revision: 2,
+    amount: 25,
+    asset_key: null,
+    badge_id: null,
+    deliver_at: '2026-12-29T14:45:00Z',
+    title: 'Hi',
+    message: '',
+    recipient_count: null,
+    delivered_at: null,
+    cancelled_at: null,
+    failure: null,
+  });
+  const args = planArgs({ ...draft, time: '20:35' }, []);
+  assert.equal(args.p_reward_revision, 2);
+  assert.equal(args.p_revision, 7);
+  assert.equal(args.p_kyiv, '2026-12-29T20:35:00');
 });
