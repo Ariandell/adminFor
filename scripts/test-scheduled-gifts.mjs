@@ -49,6 +49,17 @@ try {
   await db.exec(read('migrations/202612220006_mail_sparks.sql'));
   await db.exec(read('tests/inbox_sparks_contract.sql'));
   console.log('Mail sparks contract PASS');
+  await db.exec(`
+    create table anglica_private.community_cards(user_id uuid primary key, published boolean,
+      alias text default 'test', public_id uuid default gen_random_uuid(), show_lessons boolean default false);
+    create table public.user_lesson_completions(user_id uuid,first_completed_at timestamptz);
+    create table anglica_private.daily_assignments(user_id uuid,reward_points integer,awarded_at timestamptz);
+    create function anglica_private.community_card_json(anglica_private.community_cards) returns jsonb
+      language sql as 'select jsonb_build_object()';
+  `);
+  await db.exec(read('migrations/202612220007_weekly_ranking_prizes.sql'));
+  await db.exec(read('tests/ranking_prizes_contract.sql'));
+  console.log('Ranking prizes contract PASS');
 } catch (e) {
   console.error(
     e.message,

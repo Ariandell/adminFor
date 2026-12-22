@@ -1,6 +1,7 @@
 import { useEffect, useState, useEffectEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  Trophy,
   CalendarClock,
   CalendarDays,
   Clock3,
@@ -16,6 +17,7 @@ import { useToast } from '../components/Toast';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import PageHeader from '../components/ui/PageHeader';
+import RankingPrizesPage from './RankingPrizesPage';
 import WeeklyGiftsPage from './WeeklyGiftsPage';
 import { details, type Reward, type Badge } from '../lib/rewards';
 import {
@@ -42,7 +44,7 @@ const errorText: Record<string, string> = {
 
 export default function GiftSchedulePage() {
   const [params] = useSearchParams();
-  const weekly = params.get('cycle') === '1';
+  const selected = params.get('cycle') ?? '';
   const reward = params.get('reward');
   const suffix = reward ? 'reward=' + encodeURIComponent(reward) : '';
   return (
@@ -53,17 +55,18 @@ export default function GiftSchedulePage() {
       >
         {(
           [
-            [false, 'На дату й час', CalendarClock],
-            [true, 'За серію входів', CalendarDays],
+            ['', 'На дату й час', CalendarClock],
+            ['1', 'За серію входів', CalendarDays],
+            ['ranking', 'За рейтинг', Trophy],
           ] as const
         ).map(([mode, label, Icon]) => (
           <Link
             key={label}
-            to={'/weekly-gifts?' + [mode ? 'cycle=1' : '', suffix].filter(Boolean).join('&')}
-            aria-current={weekly === mode ? 'page' : undefined}
+            to={'/weekly-gifts?' + [mode ? 'cycle=' + mode : '', mode === 'ranking' ? '' : suffix].filter(Boolean).join('&')}
+            aria-current={selected === mode ? 'page' : undefined}
             className={
               'flex items-center gap-2 rounded-xl px-4 py-2.5 ' +
-              (weekly === mode ? 'bg-lavender-100 text-lavender-700' : 'text-ink-600 hover:bg-paper-100')
+              (selected === mode ? 'bg-lavender-100 text-lavender-700' : 'text-ink-600 hover:bg-paper-100')
             }
           >
             <Icon size={17} />
@@ -71,7 +74,7 @@ export default function GiftSchedulePage() {
           </Link>
         ))}
       </nav>
-      {weekly ? <WeeklyGiftsPage /> : <ScheduledGifts />}
+      {selected === 'ranking' ? <RankingPrizesPage /> : selected === '1' ? <WeeklyGiftsPage /> : <ScheduledGifts />}
     </>
   );
 }
@@ -90,7 +93,7 @@ function ScheduledGifts() {
   const [now, setNow] = useState(() => new Date());
   async function load() {
     const [schedule, catalog, library] = await Promise.all([
-      supabase.from('scheduled_gifts').select('*').order('deliver_at', { ascending: false }),
+      supabase.from('scheduled_gifts').select('*').is('ranking_week', null).order('deliver_at', { ascending: false }),
       supabase.from('achievements').select('id,title,is_active').order('title'),
       supabase.from('reward_library').select('*').eq('archived', false).order('title'),
     ]);
@@ -125,6 +128,7 @@ function ScheduledGifts() {
     const { data } = await supabase
       .from('scheduled_gifts')
       .select('*')
+      .is('ranking_week', null)
       .order('deliver_at', { ascending: false });
     if (data) setRows(data);
   });
