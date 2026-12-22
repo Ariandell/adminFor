@@ -12,6 +12,7 @@ export type Gift = {
   asset_key: keyof typeof artwork | null;
   reward_id: string | null;
   reward_revision: number | null;
+  requires_claim?: boolean;
   recipient_count: number | null;
   delivered_at: string | null;
   cancelled_at: string | null;

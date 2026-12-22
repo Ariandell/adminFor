@@ -28,12 +28,27 @@ try {
       mail.indexOf('create unique index if not exists one_nickname_request'),
     ),
   );
+  await db.exec(
+    mail.slice(
+      mail.indexOf('create table if not exists anglica_private.inbox_reads'),
+      mail.indexOf('create or replace function public.inbox_admin'),
+    ),
+  );
   await db.exec(read('migrations/202612210003_reward_library.sql'));
   const shop = read('migrations/202612220001_spark_shop.sql');
   await db.exec(shop.slice(0, shop.indexOf('create function public.spark_shop')) + 'commit;');
   await db.exec(read('migrations/202612220004_scheduled_gifts.sql'));
   await db.exec(read('tests/scheduled_gifts_contract.sql'));
   console.log('Scheduled gifts contract PASS');
+  await db.exec(
+    read('migrations/202612220005_live_sparks.sql').replace(
+      'alter publication supabase_realtime add table public.spark_wallet_versions;',
+      '',
+    ),
+  );
+  await db.exec(read('migrations/202612220006_mail_sparks.sql'));
+  await db.exec(read('tests/inbox_sparks_contract.sql'));
+  console.log('Mail sparks contract PASS');
 } catch (e) {
   console.error(
     e.message,
